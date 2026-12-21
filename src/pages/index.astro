@@ -1,0 +1,394 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { cvProfile, personSchema } from "../data/cv";
+import { seedsGroupProfile } from "../data/seedsGroup";
+---
+
+<BaseLayout
+  title="Anusuman Pokharel — Founder & Software Developer"
+  description="The portfolio of Anusuman Pokharel, a Kathmandu-based founder and software developer building practical digital platforms."
+>
+  <script type="application/ld+json" set:html={JSON.stringify(personSchema)} />
+
+  <div class="home-page">
+    <section class="hero" aria-labelledby="intro-title">
+      <div class="hero-copy">
+        <p class="eyebrow">Founder · Software developer · {cvProfile.location}</p>
+        <h1 id="intro-title">Technology shaped around <span>practical needs.</span></h1>
+        <p class="summary">
+          I’m {cvProfile.name}, a founder and software developer building practical digital
+          platforms. My background spans IT and network support, web development, and business
+          operations.
+        </p>
+        <div class="hero-actions">
+          <a class="button button-filled" href="/cv">Explore my CV</a>
+          <a class="button button-outlined" href="/projects">Browse projects</a>
+        </div>
+      </div>
+
+      <aside class="venture-card" aria-labelledby="venture-title">
+        <div class="venture-card-top">
+          <span class="venture-mark" aria-hidden="true">S</span>
+          <span class="status-chip">Current venture</span>
+        </div>
+        <p class="venture-label">Building in Kathmandu</p>
+        <h2 id="venture-title">{seedsGroupProfile.name}</h2>
+        <p class="venture-description">{seedsGroupProfile.description}</p>
+        <a class="venture-link" href={seedsGroupProfile.website} rel="external">
+          Visit Seeds Group <span aria-hidden="true">↗</span>
+        </a>
+      </aside>
+    </section>
+
+    <section class="background-section" aria-labelledby="background-title">
+      <div class="section-heading">
+        <p class="eyebrow">A cross-disciplinary background</p>
+        <h2 id="background-title">Experience across technology and operations.</h2>
+      </div>
+
+      <div class="background-grid">
+        <article class="background-card">
+          <span class="card-index" aria-hidden="true">01</span>
+          <h3>Software &amp; web</h3>
+          <p>
+            Freelance portal development with PHP, Laravel, and MySQL, alongside current work and
+            interests in Python, Flask, SQLite, and SQLAlchemy.
+          </p>
+        </article>
+        <article class="background-card">
+          <span class="card-index" aria-hidden="true">02</span>
+          <h3>IT &amp; operations</h3>
+          <p>
+            IT support across LAN/WAN, routers, IP CCTV, and email services, complemented by
+            e-commerce fulfillment and travel/client operations experience.
+          </p>
+        </article>
+        <article class="background-card">
+          <span class="card-index" aria-hidden="true">03</span>
+          <h3>Technical explorations</h3>
+          <p>
+            Areas of interest include Pine Script and market backtesting, local LLM and image
+            workflows, and casual game development with Roblox Luau.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section class="explore-section" aria-labelledby="explore-title">
+      <div>
+        <p class="eyebrow">Continue exploring</p>
+        <h2 id="explore-title">More about my work.</h2>
+      </div>
+      <div class="explore-links">
+        <a href="/blog">Read technical notes <span aria-hidden="true">→</span></a>
+        <a href="/projects">View selected work <span aria-hidden="true">→</span></a>
+        <a href="/cv">See experience &amp; skills <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .home-page {
+    padding: var(--space-10) 0 var(--space-16);
+  }
+
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(260px, 0.75fr);
+    align-items: center;
+    gap: clamp(var(--space-8), 6vw, var(--space-16));
+    min-height: min(64vh, 600px);
+  }
+
+  .eyebrow,
+  .venture-label {
+    color: var(--secondary);
+    font-size: var(--type-label-large);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    max-width: 720px;
+    margin: var(--space-4) 0;
+    font-size: var(--type-display-medium);
+    font-weight: 650;
+    letter-spacing: -0.06em;
+    line-height: 1.02;
+  }
+
+  h1 span {
+    color: var(--primary);
+  }
+
+  .summary {
+    max-width: 640px;
+    margin: 0;
+    color: var(--on-surface-variant);
+    font-size: var(--type-title-large);
+    line-height: 1.7;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-8);
+  }
+
+  .button {
+    display: inline-flex;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 var(--space-6);
+    border: 1px solid transparent;
+    border-radius: var(--radius-full);
+    font-size: var(--type-label-large);
+    font-weight: 650;
+    text-decoration: none;
+    transition:
+      background-color var(--motion-duration-short) var(--motion-easing-standard),
+      box-shadow var(--motion-duration-short) var(--motion-easing-standard);
+  }
+
+  .button-filled {
+    background: var(--primary);
+    color: var(--on-primary);
+    box-shadow: var(--elevation-1);
+  }
+
+  .button-filled:hover {
+    box-shadow: var(--elevation-2);
+  }
+
+  .button-outlined {
+    border-color: var(--outline);
+    color: var(--primary);
+  }
+
+  .button-outlined:hover {
+    background: var(--surface-container-low);
+  }
+
+  .venture-card {
+    padding: clamp(var(--space-5), 3vw, var(--space-8));
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--radius-xl);
+    background: var(--surface-container-low);
+    box-shadow: var(--elevation-2);
+  }
+
+  .venture-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-8);
+  }
+
+  .venture-mark {
+    display: grid;
+    width: 52px;
+    height: 52px;
+    place-items: center;
+    border-radius: var(--radius-lg);
+    background: var(--tertiary-container);
+    color: var(--on-tertiary-container);
+    font-size: var(--type-title-large);
+    font-weight: 700;
+  }
+
+  .status-chip {
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--radius-full);
+    color: var(--on-surface-variant);
+    font-size: var(--type-label-small);
+    font-weight: 600;
+  }
+
+  .venture-label,
+  .venture-card h2,
+  .venture-description {
+    margin: 0;
+  }
+
+  .venture-label {
+    margin-bottom: var(--space-2);
+    font-size: var(--type-label-small);
+  }
+
+  .venture-card h2 {
+    font-size: var(--type-headline-small);
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+  }
+
+  .venture-description {
+    margin-top: var(--space-3);
+    color: var(--on-surface-variant);
+    line-height: 1.6;
+  }
+
+  .venture-link {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+    font-size: var(--type-label-large);
+    font-weight: 650;
+    text-decoration: none;
+  }
+
+  .venture-link:hover,
+  .explore-links a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .background-section {
+    padding-top: var(--space-12);
+  }
+
+  .section-heading {
+    max-width: 700px;
+    margin-bottom: var(--space-6);
+  }
+
+  .section-heading h2,
+  .explore-section h2 {
+    margin: var(--space-2) 0 0;
+    font-size: var(--type-headline-large);
+    letter-spacing: -0.04em;
+    line-height: 1.15;
+  }
+
+  .background-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  .background-card {
+    min-height: 230px;
+    padding: var(--space-5);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--radius-xl);
+    background: var(--surface-container-low);
+  }
+
+  .card-index {
+    color: var(--tertiary);
+    font-size: var(--type-label-medium);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+
+  .background-card h3 {
+    margin: var(--space-6) 0 var(--space-2);
+    font-size: var(--type-title-large);
+  }
+
+  .background-card p {
+    margin: 0;
+    color: var(--on-surface-variant);
+    font-size: var(--type-body-medium);
+    line-height: 1.65;
+  }
+
+  .explore-section {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-8);
+    margin-top: var(--space-16);
+    padding: var(--space-8);
+    border-radius: var(--radius-xl);
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+  }
+
+  .explore-section .eyebrow {
+    margin: 0;
+    color: inherit;
+  }
+
+  .explore-section h2 {
+    font-size: var(--type-headline-medium);
+  }
+
+  .explore-links {
+    display: grid;
+    flex: 0 0 auto;
+    gap: var(--space-2);
+  }
+
+  .explore-links a {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--on-primary-container);
+    font-size: var(--type-label-large);
+    font-weight: 650;
+    text-decoration: none;
+  }
+
+  @media (max-width: 900px) {
+    .hero {
+      grid-template-columns: minmax(0, 1.2fr) minmax(230px, 0.8fr);
+      gap: var(--space-6);
+    }
+
+    .background-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .explore-section {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: var(--space-5);
+    }
+  }
+
+  @media (max-width: 620px) {
+    .home-page {
+      padding-top: var(--space-6);
+    }
+
+    .hero {
+      grid-template-columns: 1fr;
+      gap: var(--space-8);
+      min-height: auto;
+    }
+
+    .hero-actions {
+      margin-top: var(--space-6);
+    }
+
+    .venture-card-top {
+      margin-bottom: var(--space-6);
+    }
+
+    .background-section {
+      padding-top: var(--space-10);
+    }
+
+    .background-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .background-card {
+      min-height: auto;
+    }
+
+    .explore-section {
+      margin-top: var(--space-10);
+      padding: var(--space-5);
+    }
+  }
+</style>

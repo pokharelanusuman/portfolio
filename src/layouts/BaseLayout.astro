@@ -1,0 +1,467 @@
+---
+import "../styles/tokens.css";
+
+interface Props {
+  title: string;
+  description: string;
+  ogType?: "website" | "article";
+  publishedTime?: string;
+  robots?: string;
+}
+
+const { title, description, ogType = "website", publishedTime, robots } = Astro.props;
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
+const ogImageUrl = new URL("/og-image.png", Astro.site);
+const navLinks = [
+  { href: "/", label: "Home", shortLabel: "Home" },
+  { href: "/cv", label: "CV", shortLabel: "CV" },
+  { href: "/projects", label: "Projects", shortLabel: "Work" },
+  { href: "/blog", label: "Blog", shortLabel: "Blog" },
+  { href: "/seeds-group", label: "Seeds Group", shortLabel: "Seeds" },
+  { href: "/contact", label: "Contact", shortLabel: "Contact" },
+];
+const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
+const isCurrentPage = (href: string) =>
+  currentPath === href || (href !== "/" && currentPath.startsWith(`${href}/`));
+const pathSegments = Astro.url.pathname.split("/").filter(Boolean);
+const breadcrumbs = [{ name: "Home", item: new URL("/", Astro.site).href }];
+let breadcrumbPath = "";
+
+for (const [index, segment] of pathSegments.entries()) {
+  breadcrumbPath += `/${segment}`;
+  const name =
+    index === pathSegments.length - 1
+      ? title.split(" — ")[0]
+      : segment.replaceAll("-", " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+  breadcrumbs.push({ name, item: new URL(breadcrumbPath, Astro.site).href });
+}
+
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: breadcrumbs.map((breadcrumb, index) => ({
+    "@type": "ListItem",
+    position: index + 1,
+    name: breadcrumb.name,
+    item: breadcrumb.item,
+  })),
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f7f9ff" />
+    <meta name="description" content={description} />
+    {robots && <meta name="robots" content={robots} />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" type="application/rss+xml" title="Anusuman Pokharel — Blog" href="/rss.xml" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content="Anusuman Pokharel" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Anusuman Pokharel, Founder and Software Developer in Kathmandu, Nepal" />
+    {publishedTime && <meta property="article:published_time" content={publishedTime} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <title>{title}</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="top-app-bar">
+      <a class="brand" href="/" aria-label="Anusuman Pokharel home">
+        <span class="brand-mark" aria-hidden="true">AP</span>
+        <span class="brand-name">Anusuman Pokharel</span>
+      </a>
+      <div class="topbar-actions">
+        <button
+          class="menu-toggle"
+          type="button"
+          aria-label="Open navigation menu"
+          aria-controls="mobile-drawer"
+          aria-expanded="false"
+          hidden
+        >
+          <span class="menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="toggle-label">Menu</span>
+        </button>
+        <button class="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false">
+          <span aria-hidden="true">◐</span>
+          <span class="toggle-label">Theme</span>
+        </button>
+      </div>
+    </header>
+    <dialog class="mobile-drawer" id="mobile-drawer" aria-label="Mobile navigation menu">
+      <div class="drawer-header">
+        <p class="drawer-title">Navigation</p>
+        <button class="drawer-close" type="button" aria-label="Close navigation menu">×</button>
+      </div>
+      <nav aria-label="Mobile drawer navigation">
+        {navLinks.map((link) => (
+          <a href={link.href} aria-current={isCurrentPage(link.href) ? "page" : undefined}>
+            {link.label}
+          </a>
+        ))}
+      </nav>
+    </dialog>
+    <div class="app-frame">
+      <nav class="navigation-rail" aria-label="Primary navigation">
+        {navLinks.map((link) => (
+          <a class="rail-link" href={link.href} aria-current={isCurrentPage(link.href) ? "page" : undefined}>
+            <span>{link.label}</span>
+          </a>
+        ))}
+      </nav>
+      <main id="main-content" class="main-content">
+        <slot />
+      </main>
+    </div>
+    <nav class="navigation-bar" aria-label="Mobile primary navigation">
+      {navLinks.map((link) => (
+        <a
+          href={link.href}
+          aria-label={link.label}
+          aria-current={isCurrentPage(link.href) ? "page" : undefined}
+        >
+          <span>{link.shortLabel}</span>
+        </a>
+      ))}
+    </nav>
+    <footer class="site-footer">
+      <span>© Anusuman Pokharel</span>
+      <nav aria-label="Footer navigation">
+        {navLinks.map((link) => <a href={link.href}>{link.label}</a>)}
+      </nav>
+    </footer>
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+    <script is:inline type="module" src="/site.js"></script>
+  </body>
+</html>
+
+<style>
+  .skip-link {
+    position: fixed;
+    z-index: 5;
+    top: var(--space-2);
+    left: var(--space-2);
+    transform: translateY(-160%);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--surface-container-highest);
+    color: var(--on-surface);
+  }
+
+  .skip-link:focus {
+    transform: translateY(0);
+  }
+
+  .top-app-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 72px;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: var(--space-3) var(--space-6);
+    background: var(--surface);
+  }
+
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 48px;
+    color: var(--on-surface);
+    text-decoration: none;
+  }
+
+  .brand-mark {
+    display: grid;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border-radius: var(--radius-lg);
+    background: var(--primary);
+    color: var(--on-primary);
+    font-size: var(--type-label-large);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+
+  .brand-name {
+    font-size: var(--type-title-medium);
+    font-weight: 600;
+  }
+
+  .theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--radius-full);
+    background: var(--surface-container-low);
+    color: var(--on-surface);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .menu-toggle {
+    display: none;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--radius-full);
+    background: var(--surface-container-low);
+    color: var(--on-surface);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .menu-toggle[hidden] {
+    display: none;
+  }
+
+  .menu-icon {
+    display: grid;
+    gap: 4px;
+  }
+
+  .menu-icon span {
+    width: 18px;
+    height: 2px;
+    border-radius: var(--radius-full);
+    background: currentColor;
+  }
+
+  .mobile-drawer {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: min(360px, calc(100vw - 56px));
+    max-width: none;
+    height: 100vh;
+    max-height: none;
+    margin: 0;
+    padding: var(--space-5);
+    border: 0;
+    border-radius: 0 var(--radius-xl) var(--radius-xl) 0;
+    background: var(--surface-container);
+    color: var(--on-surface);
+    box-shadow: var(--elevation-3);
+  }
+
+  .mobile-drawer::backdrop {
+    background: rgb(0 0 0 / 36%);
+  }
+
+  .drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-bottom: var(--space-5);
+  }
+
+  .drawer-title {
+    margin: 0;
+    font-size: var(--type-title-large);
+    font-weight: 650;
+  }
+
+  .drawer-close {
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--radius-full);
+    background: var(--surface-container-low);
+    color: var(--on-surface);
+    font: inherit;
+    font-size: var(--type-headline-small);
+    cursor: pointer;
+  }
+
+  .mobile-drawer nav {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .mobile-drawer nav a {
+    display: flex;
+    min-height: 48px;
+    align-items: center;
+    padding: 0 var(--space-4);
+    border-radius: var(--radius-full);
+    color: var(--on-surface-variant);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .mobile-drawer nav a[aria-current="page"] {
+    background: var(--secondary-container);
+    color: var(--on-secondary-container);
+  }
+
+  .app-frame {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    max-width: 1440px;
+    margin: 0 auto;
+  }
+
+  .navigation-rail {
+    position: sticky;
+    top: var(--space-4);
+    align-self: start;
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-8) var(--space-3);
+  }
+
+  .rail-link {
+    display: flex;
+    min-height: 48px;
+    align-items: center;
+    padding: 0 var(--space-4);
+    border-radius: var(--radius-full);
+    color: var(--on-surface-variant);
+    font-size: var(--type-label-large);
+    font-weight: 600;
+    text-decoration: none;
+    transition:
+      background-color var(--motion-duration-short) var(--motion-easing-standard),
+      color var(--motion-duration-short) var(--motion-easing-standard);
+  }
+
+  .rail-link:hover {
+    background: var(--surface-container);
+  }
+
+  .rail-link[aria-current="page"] {
+    background: var(--secondary-container);
+    color: var(--on-secondary-container);
+  }
+
+  .main-content {
+    width: min(100% - var(--space-8), 960px);
+    min-width: 0;
+    margin: 0 auto;
+  }
+
+  .navigation-bar {
+    display: none;
+  }
+
+  .site-footer {
+    display: flex;
+    max-width: 1440px;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin: var(--space-8) auto 0;
+    padding: var(--space-6);
+    border-top: 1px solid var(--outline-variant);
+    color: var(--on-surface-variant);
+    font-size: var(--type-body-small);
+  }
+
+  .site-footer nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-4);
+  }
+
+  .site-footer a {
+    color: var(--on-surface-variant);
+    text-underline-offset: 0.2em;
+  }
+
+  @media (max-width: 799px) {
+    .top-app-bar {
+      min-height: 64px;
+      padding: var(--space-2) var(--space-4);
+    }
+
+    .menu-toggle {
+      display: inline-flex;
+    }
+
+    .app-frame {
+      display: block;
+    }
+
+    .navigation-rail {
+      display: none;
+    }
+
+    .main-content {
+      width: min(100% - var(--space-8), 960px);
+    }
+
+    .navigation-bar {
+      position: fixed;
+      z-index: 4;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      padding: var(--space-2) var(--space-1) calc(var(--space-2) + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--outline-variant);
+      background: var(--surface-container);
+    }
+
+    .navigation-bar a {
+      display: grid;
+      min-width: 0;
+      min-height: 48px;
+      place-items: center;
+      border-radius: var(--radius-full);
+      color: var(--on-surface-variant);
+      font-size: clamp(0.6rem, 2.4vw, 0.75rem);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .navigation-bar a[aria-current="page"] {
+      background: var(--secondary-container);
+      color: var(--on-secondary-container);
+    }
+
+    .main-content {
+      padding-bottom: 5rem;
+    }
+
+    .site-footer {
+      flex-direction: column;
+      align-items: flex-start;
+      padding: var(--space-5) var(--space-4) 6rem;
+    }
+
+    .site-footer nav {
+      justify-content: flex-start;
+      gap: var(--space-2) var(--space-4);
+    }
+  }
+</style>

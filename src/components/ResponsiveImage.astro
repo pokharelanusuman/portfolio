@@ -1,0 +1,24 @@
+---
+import { Picture, type ImageMetadata } from "astro:assets";
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  sizes: string;
+  widths: number[];
+  class?: string;
+  loading?: "eager" | "lazy";
+}
+
+const { src, alt, sizes, widths, class: className, loading = "lazy" } = Astro.props;
+---
+
+<Picture
+  src={src}
+  alt={alt}
+  sizes={sizes}
+  widths={widths}
+  formats={["avif", "webp"]}
+  loading={loading}
+  class={className}
+/>

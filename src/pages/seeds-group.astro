@@ -1,0 +1,182 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { seedsGroupProfile, seedsGroupSchema } from "../data/seedsGroup";
+---
+
+<BaseLayout
+  title="Seeds Group Private Limited — Anusuman Pokharel"
+  description="Seeds Group Private Limited is a Kathmandu-based venture building IT and software platforms for capital-constrained clients."
+>
+  <script type="application/ld+json" set:html={JSON.stringify(seedsGroupSchema)} />
+
+  <article class="seeds-page" aria-labelledby="seeds-title">
+    <header class="page-heading">
+      <p class="eyebrow">{seedsGroupProfile.location} · Current venture</p>
+      <h1 id="seeds-title">{seedsGroupProfile.name}</h1>
+      <p class="lede">{seedsGroupProfile.description}</p>
+      <a class="website-link" href={seedsGroupProfile.website} rel="external">
+        Visit Seeds Group <span aria-hidden="true">↗</span>
+      </a>
+    </header>
+
+    <div class="content-grid">
+      <section class="focus-card" aria-labelledby="focus-title">
+        <p class="section-label">Our focus</p>
+        <h2 id="focus-title">Practical IT and software platforms.</h2>
+        <p>
+          Seeds Group Private Limited is a Kathmandu-based venture founded by Anusuman Pokharel.
+          Its focus is building IT and software platforms for capital-constrained clients.
+        </p>
+      </section>
+
+      <aside class="details-card" aria-label="Venture details">
+        <div class="detail">
+          <span>Founder</span>
+          <strong>Anusuman Pokharel</strong>
+        </div>
+        <div class="detail">
+          <span>Location</span>
+          <strong>{seedsGroupProfile.location}</strong>
+        </div>
+        <div class="detail">
+          <span>Website</span>
+          <a href={seedsGroupProfile.website} rel="external">seeds-group.wasmer.app</a>
+        </div>
+      </aside>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .seeds-page {
+    padding: var(--space-10) 0 var(--space-16);
+  }
+
+  .page-heading {
+    max-width: 780px;
+    margin-bottom: var(--space-10);
+  }
+
+  .eyebrow,
+  .section-label {
+    color: var(--secondary);
+    font-size: var(--type-label-large);
+    font-weight: 650;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    margin: var(--space-3) 0;
+    font-size: var(--type-display-small);
+    letter-spacing: -0.055em;
+    line-height: 1.05;
+  }
+
+  .lede {
+    margin: 0;
+    color: var(--on-surface-variant);
+    font-size: var(--type-title-large);
+    line-height: 1.7;
+  }
+
+  .website-link {
+    display: inline-flex;
+    min-height: 48px;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: var(--space-5);
+    padding: 0 var(--space-5);
+    border-radius: var(--radius-full);
+    background: var(--primary);
+    color: var(--on-primary);
+    font-size: var(--type-label-large);
+    font-weight: 650;
+    text-decoration: none;
+  }
+
+  .website-link:hover {
+    box-shadow: var(--elevation-2);
+  }
+
+  .content-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(240px, 0.7fr);
+    align-items: start;
+    gap: var(--space-4);
+  }
+
+  .focus-card,
+  .details-card {
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--radius-xl);
+    background: var(--surface-container-low);
+    box-shadow: var(--elevation-1);
+  }
+
+  .focus-card {
+    padding: clamp(var(--space-5), 4vw, var(--space-8));
+  }
+
+  .section-label {
+    margin: 0 0 var(--space-3);
+    font-size: var(--type-label-medium);
+  }
+
+  .focus-card h2 {
+    margin: 0;
+    font-size: var(--type-headline-medium);
+    letter-spacing: -0.035em;
+    line-height: 1.2;
+  }
+
+  .focus-card > p:last-child {
+    max-width: 600px;
+    margin: var(--space-4) 0 0;
+    color: var(--on-surface-variant);
+    font-size: var(--type-body-large);
+    line-height: 1.75;
+  }
+
+  .details-card {
+    padding: var(--space-5);
+  }
+
+  .detail {
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-3) 0;
+  }
+
+  .detail + .detail {
+    border-top: 1px solid var(--outline-variant);
+  }
+
+  .detail span {
+    color: var(--secondary);
+    font-size: var(--type-label-medium);
+  }
+
+  .detail strong,
+  .detail a {
+    color: var(--on-surface);
+    font-size: var(--type-body-medium);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .detail a {
+    color: var(--primary);
+    text-underline-offset: 0.2em;
+  }
+
+  @media (max-width: 700px) {
+    .content-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .seeds-page {
+      padding-top: var(--space-6);
+    }
+  }
+</style>

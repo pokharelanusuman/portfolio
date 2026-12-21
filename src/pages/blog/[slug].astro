@@ -1,0 +1,431 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { blogPosts, getReadingTime } from "../../data/blog";
+
+const orderedPosts = [...blogPosts].sort((a, b) => b.datePublished.localeCompare(a.datePublished));
+
+export function getStaticPaths() {
+  return blogPosts.map((post) => ({
+    params: { slug: post.slug },
+    props: { post },
+  }));
+}
+
+interface Props {
+  post: (typeof blogPosts)[number];
+}
+
+const { post } = Astro.props;
+const canonicalUrl = new URL(`/blog/${post.slug}`, Astro.site).href;
+const publishedDate = new Date(`${post.datePublished}T00:00:00Z`);
+const readingTime = getReadingTime(post);
+const postIndex = orderedPosts.findIndex((entry) => entry.slug === post.slug);
+const previousPost = orderedPosts[postIndex - 1];
+const nextPost = orderedPosts[postIndex + 1];
+const sections = post.sections.map((section) => ({
+  ...section,
+  id: section.heading.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
+}));
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  headline: post.title,
+  description: post.description,
+  datePublished: publishedDate.toISOString(),
+  dateModified: publishedDate.toISOString(),
+  mainEntityOfPage: canonicalUrl,
+  author: {
+    "@type": "Person",
+    name: "Anusuman Pokharel",
+    url: "https://anusuman.com.np",
+  },
+  publisher: {
+    "@type": "Person",
+    name: "Anusuman Pokharel",
+    url: "https://anusuman.com.np",
+  },
+};
+---
+
+<BaseLayout
+  title={`${post.title} — Anusuman Pokharel`}
+  description={post.description}
+  ogType="article"
+  publishedTime={publishedDate.toISOString()}
+>
+  <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+
+  <article class="article-page" aria-labelledby="article-title">
+    <a class="back-link" href="/blog">← All articles</a>
+    <header class="article-heading">
+      <p class="eyebrow">Technical notes</p>
+      <h1 id="article-title">{post.title}</h1>
+      <p class="description">{post.description}</p>
+      <div class="article-meta">
+        <time datetime={post.datePublished}>
+          {publishedDate.toLocaleDateString("en", {
+            year: "numeric",
+            month: "long",
+            day: "numeric",
+            timeZone: "UTC",
+          })}
+        </time>
+        <span aria-hidden="true">·</span>
+        <span>{readingTime} min read</span>
+      </div>
+    </header>
+
+    <div class="article-layout">
+      <aside class="article-toc">
+        <nav aria-label="On this page">
+          <h2>On this page</h2>
+          <ol>
+            {sections.map((section) => (
+              <li><a href={`#${section.id}`}>{section.heading}</a></li>
+            ))}
+          </ol>
+        </nav>
+      </aside>
+
+      <div class="article-content">
+        {sections.map((section) => (
+          <section aria-labelledby={section.id}>
+          <h2 id={section.id}>{section.heading}</h2>
+          {section.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+          {section.points && (
+            <ul>
+              {section.points.map((point) => <li>{point}</li>)}
+            </ul>
+          )}
+          {section.code && (
+            <div class="code-sample">
+              <div class="code-toolbar">
+                <span>{section.code.language} example</span>
+                <button
+                  class="copy-code"
+                  type="button"
+                  data-copy-code={`${section.id}-code`}
+                  aria-describedby={`${section.id}-copy-status`}
+                  hidden
+                >
+                  Copy code
+                </button>
+              </div>
+              <pre><code id={`${section.id}-code`} class={`language-${section.code.language.toLowerCase()}`}>{section.code.source}</code></pre>
+              <p class="copy-status" id={`${section.id}-copy-status`} role="status" aria-live="polite"></p>
+            </div>
+          )}
+          </section>
+        ))}
+      </div>
+    </div>
+
+    <ul class="tags" aria-label="Article topics">
+      {post.tags.map((tag) => <li>{tag}</li>)}
+    </ul>
+
+    {(previousPost || nextPost) && (
+      <nav class="post-navigation" aria-label="Article navigation">
+        {previousPost ? (
+          <a class="post-nav-card" href={`/blog/${previousPost.slug}`} rel="prev">
+            <span>Previous article</span>
+            <strong>{previousPost.title}</strong>
+          </a>
+        ) : <span aria-hidden="true"></span>}
+        {nextPost && (
+          <a class="post-nav-card next-post" href={`/blog/${nextPost.slug}`} rel="next">
+            <span>Next article</span>
+            <strong>{nextPost.title}</strong>
+          </a>
+        )}
+      </nav>
+    )}
+  </article>
+</BaseLayout>
+
+<script>
+  const copyButtons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-copy-code]"));
+
+  copyButtons.forEach((button) => {
+    const codeId = button.dataset.copyCode;
+    const code = codeId ? document.getElementById(codeId) : null;
+    const statusId = button.getAttribute("aria-describedby");
+    const status = statusId ? document.getElementById(statusId) : null;
+
+    if (!code || !status) {
+      console.error("Code copy control is missing its code or status target.");
+      return;
+    }
+
+    button.hidden = false;
+    button.addEventListener("click", async () => {
+      if (!navigator.clipboard?.writeText) {
+        status.textContent = "Clipboard access is unavailable. Select and copy the code manually.";
+        return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(code.textContent ?? "");
+        status.textContent = "Code copied to clipboard.";
+      } catch (error) {
+        console.error("Unable to copy the code snippet to the clipboard.", error);
+        status.textContent = "Could not copy the code. Select and copy it manually.";
+      }
+    });
+  });
+</script>
+
+<style>
+  .article-page {
+    padding: var(--space-8) 0 var(--space-16);
+  }
+
+  .back-link {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    margin-bottom: var(--space-6);
+    color: var(--primary);
+    font-weight: 650;
+    text-decoration: none;
+  }
+
+  .back-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .article-heading {
+    max-width: 800px;
+    margin-bottom: var(--space-8);
+  }
+
+  .eyebrow,
+  .article-meta {
+    color: var(--secondary);
+    font-size: var(--type-body-small);
+  }
+
+  .eyebrow {
+    font-weight: 650;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    margin: var(--space-3) 0;
+    font-size: var(--type-display-small);
+    letter-spacing: -0.05em;
+    line-height: 1.08;
+  }
+
+  .description {
+    margin: 0 0 var(--space-4);
+    color: var(--on-surface-variant);
+    font-size: var(--type-title-large);
+    line-height: 1.7;
+  }
+
+  .article-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .article-layout {
+    display: grid;
+    grid-template-columns: minmax(190px, 0.55fr) minmax(0, 1.45fr);
+    align-items: start;
+    gap: clamp(var(--space-6), 5vw, var(--space-12));
+  }
+
+  .article-toc {
+    position: sticky;
+    top: var(--space-4);
+    padding: var(--space-5);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--radius-xl);
+    background: var(--surface-container-low);
+  }
+
+  .article-toc h2 {
+    margin: 0 0 var(--space-3);
+    font-size: var(--type-title-medium);
+  }
+
+  .article-toc ol {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding-left: var(--space-5);
+  }
+
+  .article-toc a {
+    color: var(--on-surface-variant);
+    font-size: var(--type-body-small);
+    line-height: 1.5;
+    text-decoration: none;
+    text-underline-offset: 0.2em;
+  }
+
+  .article-toc a:hover {
+    color: var(--primary);
+    text-decoration: underline;
+  }
+
+  .article-content section + section {
+    margin-top: var(--space-10);
+  }
+
+  .article-content h2 {
+    margin: 0 0 var(--space-3);
+    font-size: var(--type-headline-small);
+    letter-spacing: -0.03em;
+    scroll-margin-top: var(--space-6);
+  }
+
+  .article-content p,
+  .article-content li {
+    color: var(--on-surface-variant);
+    font-size: var(--type-body-large);
+    line-height: 1.8;
+  }
+
+  .article-content p {
+    margin: var(--space-3) 0;
+  }
+
+  .article-content ul {
+    padding-left: var(--space-6);
+  }
+
+  .code-sample {
+    overflow: hidden;
+    margin-top: var(--space-5);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--radius-lg);
+    background: var(--surface-container);
+  }
+
+  .code-toolbar {
+    display: flex;
+    min-height: 48px;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-4);
+    border-bottom: 1px solid var(--outline-variant);
+    color: var(--on-surface-variant);
+    font-size: var(--type-label-medium);
+  }
+
+  .copy-code {
+    min-height: 36px;
+    padding: 0 var(--space-3);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--radius-full);
+    background: var(--surface-container-low);
+    color: var(--on-surface);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .code-sample pre {
+    overflow-x: auto;
+    margin: 0;
+    padding: var(--space-5);
+    color: var(--on-surface);
+    font-size: var(--type-body-medium);
+    line-height: 1.65;
+    tab-size: 4;
+  }
+
+  .code-sample code {
+    font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  }
+
+  .copy-status {
+    min-height: 1.5em;
+    margin: 0;
+    padding: 0 var(--space-4);
+    color: var(--on-surface-variant);
+    font-size: var(--type-body-small);
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: var(--space-8) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tags li {
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--radius-full);
+    background: var(--surface-container);
+    color: var(--on-surface-variant);
+    font-size: var(--type-body-small);
+  }
+
+  .post-navigation {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+    margin-top: var(--space-8);
+  }
+
+  .post-nav-card {
+    display: grid;
+    min-height: 100px;
+    align-content: center;
+    gap: var(--space-2);
+    padding: var(--space-5);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--radius-xl);
+    background: var(--surface-container-low);
+    color: var(--on-surface);
+    text-decoration: none;
+  }
+
+  .post-nav-card:hover {
+    background: var(--surface-container);
+  }
+
+  .post-nav-card span {
+    color: var(--secondary);
+    font-size: var(--type-label-medium);
+  }
+
+  .post-nav-card strong {
+    font-size: var(--type-title-medium);
+    line-height: 1.4;
+  }
+
+  .next-post {
+    text-align: right;
+  }
+
+  @media (max-width: 800px) {
+    .article-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .article-toc {
+      position: static;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .post-navigation {
+      grid-template-columns: 1fr;
+    }
+
+    .next-post {
+      text-align: left;
+    }
+  }
+</style>

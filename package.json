@@ -1,0 +1,19 @@
+{
+  "name": "anusuman-portfolio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate:assets": "node scripts/generate-assets.mjs",
+    "predev": "npm run generate:assets",
+    "dev": "astro dev",
+    "prebuild": "npm run generate:assets",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "astro": "^5.0.0"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.6"
+  }
+}

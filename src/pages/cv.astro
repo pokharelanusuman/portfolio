@@ -1,0 +1,390 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { cvProfile, experience, personSchema, skills } from "../data/cv";
+---
+
+<BaseLayout
+  title="CV and Experience — Anusuman Pokharel"
+  description="Experience, technical skills, and background of Anusuman Pokharel, founder of Seeds Group and software developer in Kathmandu, Nepal."
+>
+  <script type="application/ld+json" set:html={JSON.stringify(personSchema)} />
+
+  <article class="cv" aria-labelledby="cv-title">
+    <header class="page-heading">
+      <p class="profile-name">{cvProfile.name}</p>
+      <p class="eyebrow">Curriculum vitae</p>
+      <h1 id="cv-title">Experience built across technology and operations.</h1>
+      <p class="lede">
+        Founder and software developer based in {cvProfile.location}. Previously based in
+        {cvProfile.previousLocation}.
+      </p>
+      <button class="print-button" type="button">Print / Save as PDF</button>
+    </header>
+
+    <section aria-labelledby="experience-title">
+      <h2 id="experience-title" class="section-title">Experience</h2>
+      <div class="experience-list">
+        {experience.map(({ category, title, organization, description, link }) => (
+          <article class="experience-card">
+            <div class="role-heading">
+              <div>
+                <p class="role-type">{category}</p>
+                <h3>{title}</h3>
+              </div>
+              <p class="organization">{organization}</p>
+            </div>
+            <p>{description}</p>
+            {link && <a href={link.href} rel="external">{link.label}</a>}
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="skills-section" aria-labelledby="skills-title">
+      <h2 id="skills-title" class="section-title">Skills &amp; interests</h2>
+      <div class="skills-grid">
+        {skills.map(({ category, items }) => (
+          <article class="skill-card">
+            <h3>{category}</h3>
+            <ul class="chips" aria-label={category}>
+              {items.map((item) => <li>{item}</li>)}
+            </ul>
+          </article>
+        ))}
+      </div>
+    </section>
+  </article>
+</BaseLayout>
+
+<script>
+  const printButton = document.querySelector<HTMLButtonElement>(".print-button");
+  printButton?.addEventListener("click", () => window.print());
+</script>
+
+<style>
+  .cv {
+    padding: 3rem 0 6rem;
+  }
+
+  .profile-name {
+    margin: 0 0 0.5rem;
+    color: var(--primary);
+    font-size: var(--type-title-large);
+    font-weight: 650;
+  }
+
+  .page-heading {
+    max-width: 760px;
+    margin-bottom: 4rem;
+  }
+
+  .eyebrow,
+  .role-type {
+    color: var(--secondary);
+    font-size: 0.8rem;
+    font-weight: 650;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    margin: 0.75rem 0 1rem;
+    font-size: clamp(2.5rem, 6vw, 4.25rem);
+    letter-spacing: -0.055em;
+    line-height: 1.08;
+  }
+
+  .lede {
+    max-width: 640px;
+    color: var(--on-surface-variant);
+    font-size: 1.15rem;
+    line-height: 1.7;
+  }
+
+  .print-button {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    margin-top: 1rem;
+    padding: 0 1.25rem;
+    border: 1px solid var(--outline);
+    border-radius: var(--radius-full);
+    background: var(--surface-container-low);
+    color: var(--primary);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .section-title {
+    margin: 0 0 1.25rem;
+    font-size: 1.75rem;
+    letter-spacing: -0.03em;
+  }
+
+  .experience-list {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .experience-card,
+  .skill-card {
+    border: 1px solid var(--outline-variant);
+    border-radius: 24px;
+    background: var(--surface-container-low);
+    box-shadow: var(--shadow);
+  }
+
+  .experience-card {
+    padding: clamp(1.25rem, 3vw, 1.75rem);
+  }
+
+  .role-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .role-type,
+  .role-heading h3,
+  .organization,
+  .experience-card > p {
+    margin: 0;
+  }
+
+  .role-type {
+    margin-bottom: 0.4rem;
+    font-size: 0.7rem;
+  }
+
+  .role-heading h3 {
+    font-size: 1.2rem;
+    line-height: 1.35;
+  }
+
+  .organization {
+    color: var(--on-surface-variant);
+    font-size: 0.9rem;
+    text-align: right;
+  }
+
+  .experience-card > p {
+    max-width: 720px;
+    color: var(--on-surface-variant);
+    line-height: 1.7;
+  }
+
+  .experience-card > a {
+    display: inline-block;
+    margin-top: 1rem;
+    font-weight: 600;
+    text-underline-offset: 0.2em;
+  }
+
+  .skills-section {
+    margin-top: 4rem;
+  }
+
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 1rem;
+  }
+
+  .skill-card {
+    padding: 1.5rem;
+  }
+
+  .skill-card h3 {
+    margin: 0 0 1rem;
+    font-size: 1rem;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .chips li {
+    padding: 0.4rem 0.75rem;
+    border: 1px solid var(--outline-variant);
+    border-radius: 999px;
+    background: var(--surface-container);
+    color: var(--on-surface-variant);
+    font-size: 0.85rem;
+    line-height: 1.3;
+  }
+
+  @media (max-width: 620px) {
+    .cv {
+      padding-top: 2rem;
+    }
+
+    .page-heading {
+      margin-bottom: 3rem;
+    }
+
+    .role-heading {
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .organization {
+      text-align: left;
+    }
+  }
+
+  @page {
+    size: A4;
+    margin: 14mm 15mm;
+  }
+
+  @media print {
+    :global(:root) {
+      color-scheme: light;
+      --surface: #ffffff;
+      --surface-container-low: #ffffff;
+      --surface-container: #ffffff;
+      --on-surface: #111111;
+      --on-surface-variant: #333333;
+      --secondary: #333333;
+      --outline-variant: #aaaaaa;
+      --shadow: none;
+    }
+
+    :global(html),
+    :global(body) {
+      min-width: 0;
+      background: #ffffff;
+      color: #111111;
+    }
+
+    :global(.skip-link),
+    :global(.top-app-bar),
+    :global(.navigation-rail),
+    :global(.navigation-bar),
+    :global(.site-footer),
+    .print-button {
+      display: none !important;
+    }
+
+    :global(.app-frame) {
+      display: block;
+      max-width: none;
+      margin: 0;
+    }
+
+    :global(.main-content) {
+      width: 100%;
+      max-width: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .cv {
+      padding: 0;
+      color: #111111;
+      font-size: 10pt;
+    }
+
+    .page-heading {
+      max-width: none;
+      margin-bottom: 18pt;
+    }
+
+    .profile-name {
+      color: #111111;
+      font-size: 15pt;
+    }
+
+    h1 {
+      margin: 5pt 0;
+      font-size: 23pt;
+      letter-spacing: normal;
+      line-height: 1.15;
+    }
+
+    .eyebrow,
+    .role-type {
+      font-size: 8pt;
+    }
+
+    .lede,
+    .experience-card > p,
+    .organization {
+      color: #333333;
+      font-size: 9pt;
+      line-height: 1.45;
+    }
+
+    .section-title {
+      margin-bottom: 8pt;
+      font-size: 14pt;
+      break-after: avoid;
+    }
+
+    .experience-list {
+      gap: 7pt;
+    }
+
+    .experience-card,
+    .skill-card {
+      border: 0.5pt solid #aaaaaa;
+      border-radius: 4pt;
+      background: #ffffff;
+      box-shadow: none;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .experience-card {
+      padding: 9pt;
+    }
+
+    .role-heading {
+      margin-bottom: 5pt;
+    }
+
+    .role-heading h3,
+    .skill-card h3 {
+      font-size: 10pt;
+    }
+
+    .experience-card > a {
+      color: #111111;
+      font-size: 9pt;
+    }
+
+    .skills-section {
+      margin-top: 18pt;
+    }
+
+    .skills-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7pt;
+    }
+
+    .skill-card {
+      padding: 9pt;
+    }
+
+    .chips {
+      gap: 4pt;
+    }
+
+    .chips li {
+      padding: 3pt 6pt;
+      border-color: #aaaaaa;
+      border-radius: 12pt;
+      background: #ffffff;
+      color: #222222;
+      font-size: 8pt;
+    }
+  }
+</style>

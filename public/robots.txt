@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://anusuman.com.np/sitemap.xml

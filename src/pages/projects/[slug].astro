@@ -1,0 +1,277 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { projects } from "../../data/projects";
+
+export function getStaticPaths() {
+  return projects.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
+}
+
+interface Props {
+  project: (typeof projects)[number];
+}
+
+const { project } = Astro.props;
+const canonicalUrl = new URL(`/projects/${project.slug}`, Astro.site).href;
+const isClientWork = project.category === "Client work";
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": isClientWork ? "SoftwareSourceCode" : "CreativeWork",
+  name: project.title,
+  description: project.summary,
+  url: canonicalUrl,
+  author: {
+    "@type": "Person",
+    name: "Anusuman Pokharel",
+    url: "https://anusuman.com.np",
+  },
+  ...(isClientWork && {
+    programmingLanguage: ["PHP"],
+  }),
+};
+---
+
+<BaseLayout title={`${project.title} — Anusuman Pokharel`} description={project.summary}>
+  <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+
+  <article class="project-detail" aria-labelledby="project-title">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/projects">Projects</a></li>
+        <li aria-current="page">{project.title}</li>
+      </ol>
+    </nav>
+    <header class="page-heading">
+      <span class="category-pill">{project.category}</span>
+      <h1 id="project-title">{project.title}</h1>
+      <p class="lede">{project.summary}</p>
+    </header>
+
+    <div class="project-layout">
+      <section class="detail-card" aria-labelledby="overview-title">
+        <p class="section-label">Project overview</p>
+        <h2 id="overview-title">{project.title}</h2>
+        <p class="overview-copy">{project.overview}</p>
+        {project.references && (
+          <div class="references-section">
+            <h3>Portal references</h3>
+            <ul class="references">
+              {project.references.map((reference) => <li>{reference}</li>)}
+            </ul>
+          </div>
+        )}
+      </section>
+
+      <aside class="project-aside" aria-label="Project details">
+        <section class="details-card" aria-labelledby="category-title">
+          <h2 id="category-title">Category</h2>
+          <p>{project.category}</p>
+        </section>
+
+        <section class="details-card" aria-labelledby="technology-title">
+          <h2 id="technology-title">Technologies &amp; areas</h2>
+          <ul class="chips">
+            {project.technologies.map((technology) => <li>{technology}</li>)}
+          </ul>
+        </section>
+      </aside>
+    </div>
+
+    <a class="back-link" href="/projects">← Back to all projects</a>
+  </article>
+</BaseLayout>
+
+<style>
+  .project-detail {
+    padding: var(--space-8) 0 var(--space-16);
+  }
+
+  .breadcrumbs {
+    margin-bottom: var(--space-8);
+    color: var(--on-surface-variant);
+    font-size: var(--type-body-small);
+  }
+
+  .breadcrumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .breadcrumbs li + li::before {
+    margin-right: var(--space-2);
+    color: var(--outline);
+    content: "/";
+  }
+
+  .breadcrumbs a {
+    color: var(--on-surface-variant);
+    text-underline-offset: 0.2em;
+  }
+
+  .breadcrumbs [aria-current="page"] {
+    color: var(--on-surface);
+  }
+
+  .category-pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-full);
+    background: var(--secondary-container);
+    color: var(--on-secondary-container);
+    font-size: var(--type-label-medium);
+    font-weight: 650;
+  }
+
+  .page-heading {
+    max-width: 760px;
+    margin-bottom: var(--space-8);
+  }
+
+  h1 {
+    margin: var(--space-3) 0;
+    font-size: var(--type-display-small);
+    letter-spacing: -0.05em;
+    line-height: 1.08;
+  }
+
+  .lede {
+    margin: 0;
+    color: var(--on-surface-variant);
+    font-size: var(--type-title-large);
+    line-height: 1.7;
+  }
+
+  .project-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 0.65fr);
+    align-items: start;
+    gap: var(--space-4);
+  }
+
+  .detail-card {
+    padding: clamp(var(--space-5), 4vw, var(--space-8));
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--radius-xl);
+    background: var(--surface-container-low);
+    box-shadow: var(--elevation-1);
+  }
+
+  .section-label {
+    margin: 0 0 var(--space-2);
+    color: var(--secondary);
+    font-size: var(--type-label-medium);
+    font-weight: 650;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .detail-card h2 {
+    margin: 0;
+    font-size: var(--type-headline-small);
+    letter-spacing: -0.03em;
+  }
+
+  .overview-copy {
+    margin: 0;
+    margin-top: var(--space-3);
+    color: var(--on-surface-variant);
+    font-size: var(--type-body-large);
+    line-height: 1.8;
+  }
+
+  .references-section {
+    margin-top: var(--space-8);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--outline-variant);
+  }
+
+  .references-section h3 {
+    margin: 0 0 var(--space-3);
+    font-size: var(--type-title-medium);
+  }
+
+  .project-aside {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .details-card {
+    padding: var(--space-5);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--radius-xl);
+    background: var(--surface-container-low);
+  }
+
+  .details-card h2 {
+    margin: 0 0 var(--space-3);
+    font-size: var(--type-title-medium);
+  }
+
+  .details-card > p {
+    margin: 0;
+    color: var(--on-surface-variant);
+    font-size: var(--type-body-medium);
+  }
+
+  .references {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .references li,
+  .chips li {
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--radius-full);
+    background: var(--surface-container);
+    color: var(--on-surface-variant);
+    font-size: var(--type-body-small);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .back-link {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    margin-top: var(--space-6);
+    color: var(--primary);
+    font-weight: 650;
+    text-decoration: none;
+  }
+
+  .back-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  @media (max-width: 700px) {
+    .project-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .project-aside {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
